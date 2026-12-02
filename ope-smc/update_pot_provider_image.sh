@@ -3,12 +3,17 @@
 # ghcr.io/open-prison-education so it is included in air-gapped exports
 # (scripts/export_images.sh).
 #
+# Maintainers only: pushing needs write:packages rights. Everyone else gets the
+# mirrored image from ./up.sh (or docker pull). Use --no-push to only pull and
+# tag locally.
+#
 # Usage:
 #   ./ope-smc/update_pot_provider_image.sh [--no-push]
 #
 # Environment overrides (optional):
 #   POT_PROVIDER_VERSION   default: 2.0.2 (keep equal to ope-smc/Dockerfile
-#                          and ope-smc/docker-compose-include.yml)
+#                          and the tag in ope-smc/docker-compose-include.yml,
+#                          which scripts/export_images.sh reads)
 #
 # Requires: docker logged in to ghcr.io with push rights, e.g.
 #   echo "$GHCR_TOKEN" | docker login ghcr.io -u USERNAME --password-stdin

@@ -25,6 +25,15 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
+# The provider tag is defined once, in the SMC compose fragment.
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+POT_PROVIDER_IMAGE="$(sed -n 's|^[[:space:]]*image:[[:space:]]*\(.*/bgutil-ytdlp-pot-provider:[^[:space:]]*\).*|\1|p' \
+    "${REPO_ROOT}/ope-smc/docker-compose-include.yml" | head -n 1)"
+if [ -z "$POT_PROVIDER_IMAGE" ]; then
+    echo "Could not find the bgutil-ytdlp-pot-provider image in ope-smc/docker-compose-include.yml" >&2
+    exit 1
+fi
+
 mkdir -p "$OUTPUT_DIR"
 
 export_images() {
@@ -68,7 +77,7 @@ export_images "ope-monitoring.tar.gz" \
 # Group 4: SMC and its YouTube PO token provider
 export_images "ope-smc.tar.gz" \
     "${REGISTRY}/ope-smc:release" \
-    "${REGISTRY}/bgutil-ytdlp-pot-provider:2.0.2"
+    "${POT_PROVIDER_IMAGE}"
 
 # Group 5: Individual images
 INDIVIDUAL_IMAGES=(

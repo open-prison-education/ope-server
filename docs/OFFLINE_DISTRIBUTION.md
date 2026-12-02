@@ -115,10 +115,11 @@ docker save $(docker images --format '{{.Repository}}:{{.Tag}}' | grep ghcr.io/o
 >
 > SMC needs two images: `ope-smc` and the YouTube PO token provider
 > `ghcr.io/open-prison-education/bgutil-ytdlp-pot-provider:2.0.2`. Save both
-> if you export SMC selectively. The provider is mirrored from Docker Hub
-> (`brainicism/bgutil-ytdlp-pot-provider`) with
-> `./ope-smc/update_pot_provider_image.sh`; run that once on the build machine
-> before exporting.
+> if you export SMC selectively. The earlier `./up.sh` step already pulls the
+> provider from GHCR (or run `docker pull` on that tag). Maintainers who bump the
+> provider version publish the mirror once with
+> `./ope-smc/update_pot_provider_image.sh` (needs `write:packages`; add
+> `--no-push` to only pull and tag locally).
 >
 > To export one archive per service group instead, run
 > `./scripts/export_images.sh [--output-dir DIR]`. It writes

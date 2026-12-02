@@ -49,7 +49,8 @@ RUN FFMPEG_VER=8.0.2 \
 
 
 # pytubefix brings nodejs-wheel-binaries, the node >= 22 that yt-dlp uses for YouTube's JS challenges.
-# Keep the bgutil plugin on the same version as the ope-smc-pot-provider image.
+# Keep the bgutil plugin on the same version as the ope-smc-pot-provider image
+# (ope-smc/docker-compose-include.yml, ope-smc/update_pot_provider_image.sh).
 RUN python -m pip install --upgrade 'requests>=2.32.2' 'yt-dlp[default]' yt-dlp-ejs \
         'bgutil-ytdlp-pot-provider==2.0.2' pytubefix
 

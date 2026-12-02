@@ -174,7 +174,7 @@ echo "$GHCR_TOKEN" | docker login ghcr.io -u USERNAME --password-stdin
 
 `./scripts/push_images.sh --dry-run` prints the same list without pushing. Images that have not been built locally are skipped.
 
-Monitoring and Penpot images are upstream mirrors. Push those with `./ope-monitoring/update_monitoring_images.sh` and `./ope-penpot/update_penpot_images.sh`.
+Monitoring and Penpot images are upstream mirrors. Push those with `./ope-monitoring/update_monitoring_images.sh`, `./ope-penpot/update_penpot_images.sh` and `./ope-smc/update_pot_provider_image.sh`. After bumping the PO token provider version, push the mirror before `./up.sh` can pull it.
 
 ## Configuration
 
