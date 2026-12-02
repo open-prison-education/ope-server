@@ -58,6 +58,11 @@ docker load < /path/to/ope-images.tar.gz
 ```
 
 This may take several minutes depending on the number and size of images.
+
+If you received one archive per service group instead (from
+`./scripts/export_images.sh`), load each with `docker load -i <file>`. SMC is
+in `ope-smc.tar.gz`, which holds both `ope-smc` and its YouTube PO token
+provider (`bgutil-ytdlp-pot-provider`); SMC does not start without the provider.
 You can verify the images loaded correctly:
 
 ```bash

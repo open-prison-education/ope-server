@@ -31,13 +31,17 @@ SMC pulls YouTube videos with yt-dlp. Two pieces are needed:
 - **`ope-smc-pot-provider`** runs `brainicism/bgutil-ytdlp-pot-provider`, which
   hands yt-dlp a PO token. Without it YouTube answers downloads with HTTP 403.
   It starts with SMC and is reached at `YT_POT_PROVIDER_URL`
-  (`http://ope-smc-pot-provider:4416`). It is not published on the host.
+  (`http://ope-smc-pot-provider:4416`). It is not published on the host. The
+  image is mirrored to `ghcr.io/open-prison-education/bgutil-ytdlp-pot-provider`
+  with `ope-smc/update_pot_provider_image.sh` so air-gapped exports include it.
 - **`bgutil-ytdlp-pot-provider`** (the yt-dlp plugin) is installed in the
   image. Keep its version equal to the provider image tag.
 
-`start.sh` upgrades yt-dlp each time the container starts, because YouTube
-changes often. Restart `ope-smc` to pick up a fix. If the server is offline
-the update is skipped and the version in the image is used.
+`start.sh` upgrades yt-dlp each time the container starts when `is_online` is
+enabled in `config.yml` (`IS_ONLINE=1`), because YouTube changes often. Restart
+`ope-smc` to pick up a fix. When `is_online` is off the update is skipped and
+the version in the image is used. If the update fails, the container still
+starts on the installed version.
 
 YouTube downloads run in their own scheduler process (`smc_youtube_scheduler`
 in `supervisord.conf`), so a long download does not hold up video conversion

@@ -23,7 +23,7 @@ from service_deps import (
     generate_secret_64,
     generate_penpot_secret,
     service_dir_name,
-    CANVAS_STACK_SERVICES,
+    SIDECAR_PARENTS,
 )
 from template_utils import process_conditional_blocks as _process_conditional_blocks
 
@@ -319,7 +319,7 @@ def main():
     network_list = []
 
     for service_name in sorted(resolved):
-        if service_name in CANVAS_STACK_SERVICES and "ope-canvas" in resolved:
+        if SIDECAR_PARENTS.get(service_name) in resolved:
             continue
         service_dir = os.path.join(BASE_DIR, service_dir_name(service_name))
         if not os.path.isdir(service_dir):

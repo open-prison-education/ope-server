@@ -66,9 +66,9 @@ export_images "ope-monitoring.tar.gz" \
     "${REGISTRY}/alertmanager:v0.34.0"
 
 # Group 4: SMC and its YouTube PO token provider
-add_archive "ope-smc.tar.gz" \
+export_images "ope-smc.tar.gz" \
     "${REGISTRY}/ope-smc:release" \
-    "brainicism/bgutil-ytdlp-pot-provider:2.0.2"
+    "${REGISTRY}/bgutil-ytdlp-pot-provider:2.0.2"
 
 # Group 5: Individual images
 INDIVIDUAL_IMAGES=(

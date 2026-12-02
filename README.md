@@ -39,7 +39,7 @@ OPE Server is a collection of Docker containers that work together to provide a 
 | Service | Description |
 |---------|-------------|
 | **ope-canvas** | Canvas LMS plus PostgreSQL, Redis, RCE, MathMan, jobs, and a one-shot schema init |
-| **ope-smc** | Student Management Console - User management and content sync |
+| **ope-smc** | Student Management Console - User management and content sync, plus the `ope-smc-pot-provider` sidecar (YouTube PO tokens for yt-dlp) |
 | **ope-gateway** | Nginx reverse proxy with SSL termination |
 | **ope-dns** | DNS server for local domain resolution |
 | **ope-ntp** | NTP time synchronization server |

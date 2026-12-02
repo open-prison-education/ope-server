@@ -53,8 +53,10 @@
 
     # YouTube PO tokens for yt-dlp. Without it, video downloads get HTTP 403.
     # Keep the tag on the same version as bgutil-ytdlp-pot-provider in ope-smc/Dockerfile.
+    # Mirrored from brainicism/bgutil-ytdlp-pot-provider with ope-smc/update_pot_provider_image.sh
+    # so it is included in air-gapped image exports.
     ope-smc-pot-provider:
-        image: brainicism/bgutil-ytdlp-pot-provider:2.0.2
+        image: ghcr.io/open-prison-education/bgutil-ytdlp-pot-provider:2.0.2
         container_name: ope-smc-pot-provider
         network_mode: <NETWORK_MODE>
         restart: always

@@ -28,10 +28,14 @@ chown www-data:www-data parameters*.p*
 
 # YouTube breaks yt-dlp often, so pick up the latest release on each start.
 # Bounded so an offline server does not hang here; it starts on the copy in the image.
-echo Updating yt-dlp...
-timeout 120 python -m pip install -q -U --disable-pip-version-check --root-user-action=ignore \
-    --timeout 15 --retries 1 'yt-dlp[default]' yt-dlp-ejs \
-    || echo "yt-dlp update failed, starting with the installed version"
+if [ "${IS_ONLINE:-0}" = "1" ]; then
+    echo Updating yt-dlp...
+    timeout 120 python -m pip install -q -U --disable-pip-version-check --root-user-action=ignore \
+        --timeout 15 --retries 1 'yt-dlp[default]' yt-dlp-ejs \
+        || echo "yt-dlp update failed, starting with the installed version"
+else
+    echo "Offline server (IS_ONLINE=${IS_ONLINE:-0}), skipping yt-dlp update"
+fi
 
 
 # Start supervisord

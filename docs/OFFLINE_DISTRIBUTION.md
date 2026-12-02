@@ -113,11 +113,19 @@ docker save $(docker images --format '{{.Repository}}:{{.Tag}}' | grep ghcr.io/o
 >   | gzip > ope-images.tar.gz
 > ```
 >
+> SMC needs two images: `ope-smc` and the YouTube PO token provider
+> `ghcr.io/open-prison-education/bgutil-ytdlp-pot-provider:2.0.2`. Save both
+> if you export SMC selectively. The provider is mirrored from Docker Hub
+> (`brainicism/bgutil-ytdlp-pot-provider`) with
+> `./ope-smc/update_pot_provider_image.sh`; run that once on the build machine
+> before exporting.
+>
 > To export one archive per service group instead, run
 > `./scripts/export_images.sh [--output-dir DIR]`. It writes
 > `ope-canvas.tar.gz` with all five Canvas images (`ope-canvas`,
 > `ope-canvas-rce`, `ope-canvas-mathman`, `ope-canvas-postgres`,
-> `ope-canvas-redis`), grouped Penpot and monitoring archives, and one
+> `ope-canvas-redis`), `ope-smc.tar.gz` with `ope-smc` and
+> `bgutil-ytdlp-pot-provider`, grouped Penpot and monitoring archives, and one
 > `.tar.gz` for each remaining image. Load each archive on the target with
 > `docker load -i <file>`.
 
