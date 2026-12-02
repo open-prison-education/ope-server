@@ -86,7 +86,7 @@ SERVICE_CATALOG = [
             {
                 "name": "ope-smc",
                 "description": "Student Management Console (SMC)",
-                "extra_deps_label": "+ ope-canvas",
+                "extra_deps_label": "+ ope-canvas, smc-pot-provider",
             },
         ],
     },
