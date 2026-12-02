@@ -1,5 +1,21 @@
+    # YouTube PO tokens for yt-dlp. Without it, video downloads get HTTP 403.
+    # This image line is the only place the provider version is set: ope-smc builds
+    # the matching yt-dlp plugin from it (POT_PROVIDER_IMAGE), and
+    # scripts/export_images.sh and ope-smc/update_pot_provider_image.sh read it.
+    # It must stay above ope-smc so the YAML anchor is defined before it is used.
+    # Mirrored from brainicism/bgutil-ytdlp-pot-provider with ope-smc/update_pot_provider_image.sh
+    # so it is included in air-gapped image exports.
+    ope-smc-pot-provider:
+        image: &pot_provider_image ghcr.io/open-prison-education/bgutil-ytdlp-pot-provider:2.0.2
+        container_name: ope-smc-pot-provider
+        network_mode: <NETWORK_MODE>
+        restart: always
+
     ope-smc:
-        build: ./ope-smc
+        build:
+            context: ./ope-smc
+            args:
+                POT_PROVIDER_IMAGE: *pot_provider_image
         image: ghcr.io/open-prison-education/ope-smc:release
         container_name: ope-smc
         network_mode: <NETWORK_MODE>
@@ -50,15 +66,3 @@
             # Send canvas connections through the gateway
             - ope-gateway:canvas.<DOMAIN>
             - ope-smc-pot-provider:ope-smc-pot-provider
-
-    # YouTube PO tokens for yt-dlp. Without it, video downloads get HTTP 403.
-    # Keep the tag on the same version as bgutil-ytdlp-pot-provider in ope-smc/Dockerfile
-    # and POT_PROVIDER_VERSION in ope-smc/update_pot_provider_image.sh.
-    # scripts/export_images.sh reads the tag from this file.
-    # Mirrored from brainicism/bgutil-ytdlp-pot-provider with ope-smc/update_pot_provider_image.sh
-    # so it is included in air-gapped image exports.
-    ope-smc-pot-provider:
-        image: ghcr.io/open-prison-education/bgutil-ytdlp-pot-provider:2.0.2
-        container_name: ope-smc-pot-provider
-        network_mode: <NETWORK_MODE>
-        restart: always

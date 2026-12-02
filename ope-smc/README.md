@@ -35,7 +35,14 @@ SMC pulls YouTube videos with yt-dlp. Two pieces are needed:
   image is mirrored to `ghcr.io/open-prison-education/bgutil-ytdlp-pot-provider`
   with `ope-smc/update_pot_provider_image.sh` so air-gapped exports include it.
 - **`bgutil-ytdlp-pot-provider`** (the yt-dlp plugin) is installed in the
-  image. Keep its version equal to the provider image tag.
+  image at the same version as the provider image tag.
+
+The provider version is set only in the `ope-smc-pot-provider` image tag in
+`docker-compose-include.yml`. The SMC build gets it as the `POT_PROVIDER_IMAGE`
+build arg, so build SMC with `docker compose build ope-smc` (a plain
+`docker build` fails). To upgrade, change that tag, run
+`./ope-smc/update_pot_provider_image.sh` to push the mirror, then rebuild and
+push `ope-smc`.
 
 `start.sh` upgrades yt-dlp each time the container starts when `is_online` is
 enabled in `config.yml` (`IS_ONLINE=1`), because YouTube changes often. Restart

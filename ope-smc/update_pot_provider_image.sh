@@ -10,20 +10,22 @@
 # Usage:
 #   ./ope-smc/update_pot_provider_image.sh [--no-push]
 #
-# Environment overrides (optional):
-#   POT_PROVIDER_VERSION   default: 2.0.2 (keep equal to ope-smc/Dockerfile
-#                          and the tag in ope-smc/docker-compose-include.yml,
-#                          which scripts/export_images.sh reads)
+# The version is the ope-smc-pot-provider image tag in
+# ope-smc/docker-compose-include.yml. To upgrade, change it there and run this.
 #
 # Requires: docker logged in to ghcr.io with push rights, e.g.
 #   echo "$GHCR_TOKEN" | docker login ghcr.io -u USERNAME --password-stdin
 
 set -euo pipefail
 
-REGISTRY="ghcr.io/open-prison-education"
-VERSION="${POT_PROVIDER_VERSION:-2.0.2}"
-SRC="brainicism/bgutil-ytdlp-pot-provider:${VERSION}"
-DST="${REGISTRY}/bgutil-ytdlp-pot-provider:${VERSION}"
+COMPOSE_FILE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/docker-compose-include.yml"
+DST="$(grep -E '^[[:space:]]*image:' "$COMPOSE_FILE" \
+    | grep -o '[^[:space:]]*/bgutil-ytdlp-pot-provider:[^[:space:]]*' | head -n 1 || true)"
+if [ -z "$DST" ]; then
+    echo "Could not find the bgutil-ytdlp-pot-provider image in ${COMPOSE_FILE}" >&2
+    exit 1
+fi
+SRC="brainicism/bgutil-ytdlp-pot-provider:${DST##*:}"
 
 NO_PUSH=false
 case "${1:-}" in

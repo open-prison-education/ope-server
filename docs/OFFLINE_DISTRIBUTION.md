@@ -114,7 +114,8 @@ docker save $(docker images --format '{{.Repository}}:{{.Tag}}' | grep ghcr.io/o
 > ```
 >
 > SMC needs two images: `ope-smc` and the YouTube PO token provider
-> `ghcr.io/open-prison-education/bgutil-ytdlp-pot-provider:2.0.2`. Save both
+> `ghcr.io/open-prison-education/bgutil-ytdlp-pot-provider` (tag set in
+> `ope-smc/docker-compose-include.yml`). Save both
 > if you export SMC selectively. The earlier `./up.sh` step already pulls the
 > provider from GHCR (or run `docker pull` on that tag). Maintainers who bump the
 > provider version publish the mirror once with

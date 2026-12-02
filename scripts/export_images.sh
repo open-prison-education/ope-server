@@ -27,8 +27,8 @@ done
 
 # The provider tag is defined once, in the SMC compose fragment.
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-POT_PROVIDER_IMAGE="$(sed -n 's|^[[:space:]]*image:[[:space:]]*\(.*/bgutil-ytdlp-pot-provider:[^[:space:]]*\).*|\1|p' \
-    "${REPO_ROOT}/ope-smc/docker-compose-include.yml" | head -n 1)"
+POT_PROVIDER_IMAGE="$(grep -E '^[[:space:]]*image:' "${REPO_ROOT}/ope-smc/docker-compose-include.yml" \
+    | grep -o '[^[:space:]]*/bgutil-ytdlp-pot-provider:[^[:space:]]*' | head -n 1 || true)"
 if [ -z "$POT_PROVIDER_IMAGE" ]; then
     echo "Could not find the bgutil-ytdlp-pot-provider image in ope-smc/docker-compose-include.yml" >&2
     exit 1
