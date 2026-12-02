@@ -26,6 +26,7 @@
             - ope-gateway
             - ope-dns
             - ope-canvas
+            - ope-smc-pot-provider
         env_file: .env
         environment:
             - IT_PW=${IT_PW}
@@ -42,8 +43,18 @@
             - VIRTUAL_PROTO=uwsgi
             - HTTPS_METHOD=redirect
             - IS_ONLINE=${IS_ONLINE}
+            - YT_POT_PROVIDER_URL=http://ope-smc-pot-provider:4416
         links:
             - ope-canvas-postgres:postgresql
             - ope-canvas-redis:redis
             # Send canvas connections through the gateway
             - ope-gateway:canvas.<DOMAIN>
+            - ope-smc-pot-provider:ope-smc-pot-provider
+
+    # YouTube PO tokens for yt-dlp. Without it, video downloads get HTTP 403.
+    # Keep the tag on the same version as bgutil-ytdlp-pot-provider in ope-smc/Dockerfile.
+    ope-smc-pot-provider:
+        image: brainicism/bgutil-ytdlp-pot-provider:2.0.2
+        container_name: ope-smc-pot-provider
+        network_mode: <NETWORK_MODE>
+        restart: always

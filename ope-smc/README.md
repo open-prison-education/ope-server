@@ -21,6 +21,27 @@ SMC is the central management interface for OPE, providing tools to manage stude
 - **Base Image:** Alpine 3.18
 - **Framework:** Web2py
 - **Port:** 8000
+- **SMC release:** set by `SMC_RELEASE` in the `Dockerfile` (a tag of
+  [open-prison-education/ope-smc](https://github.com/open-prison-education/ope-smc))
+
+## YouTube downloads
+
+SMC pulls YouTube videos with yt-dlp. Two pieces are needed:
+
+- **`ope-smc-pot-provider`** runs `brainicism/bgutil-ytdlp-pot-provider`, which
+  hands yt-dlp a PO token. Without it YouTube answers downloads with HTTP 403.
+  It starts with SMC and is reached at `YT_POT_PROVIDER_URL`
+  (`http://ope-smc-pot-provider:4416`). It is not published on the host.
+- **`bgutil-ytdlp-pot-provider`** (the yt-dlp plugin) is installed in the
+  image. Keep its version equal to the provider image tag.
+
+`start.sh` upgrades yt-dlp each time the container starts, because YouTube
+changes often. Restart `ope-smc` to pick up a fix. If the server is offline
+the update is skipped and the version in the image is used.
+
+YouTube downloads run in their own scheduler process (`smc_youtube_scheduler`
+in `supervisord.conf`), so a long download does not hold up video conversion
+and the other background tasks.
 
 ## Configuration
 

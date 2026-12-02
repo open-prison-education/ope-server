@@ -7,6 +7,7 @@
 #   ope-penpot.tar.gz      — penpot-mcp, penpot-exporter, penpot-frontend,
 #                            penpot-backend, valkey, mailcatcher, postgres:15
 #   ope-monitoring.tar.gz  — prometheus, loki, alloy, grafana, alertmanager
+#   ope-smc.tar.gz         — ope-smc, bgutil-ytdlp-pot-provider
 #   All other images       — one .tar.gz each
 #
 # Usage:
@@ -64,11 +65,15 @@ export_images "ope-monitoring.tar.gz" \
     "${REGISTRY}/grafana:13.2.0" \
     "${REGISTRY}/alertmanager:v0.34.0"
 
-# Group 4: Individual images
+# Group 4: SMC and its YouTube PO token provider
+add_archive "ope-smc.tar.gz" \
+    "${REGISTRY}/ope-smc:release" \
+    "brainicism/bgutil-ytdlp-pot-provider:2.0.2"
+
+# Group 5: Individual images
 INDIVIDUAL_IMAGES=(
     "ope-dl:release"
     "ope-websites:release"
-    "ope-smc:release"
     "ope-gateway:release"
     "ope-dns:release"
     "ope-letsencrypt:release"
