@@ -19,6 +19,7 @@ SERVICE_DIRS = {
     "ope-canvas-mathman": "ope-canvas/services/mathman",
     "ope-canvas-postgres": "ope-canvas/services/postgresql",
     "ope-canvas-redis": "ope-canvas/services/redis",
+    "ope-smc-pot-provider": "ope-smc",
 }
 
 
@@ -26,8 +27,15 @@ def service_dir_name(service_name):
     return SERVICE_DIRS.get(service_name, service_name)
 
 
-# These services are defined in ope-canvas/docker-compose-include.yml.
-CANVAS_STACK_SERVICES = frozenset(SERVICE_DIRS)
+# Sidecar service -> the service whose compose fragment already defines it.
+# When the parent is deployed, the sidecar is not processed a second time.
+SIDECAR_PARENTS = {
+    "ope-canvas-rce": "ope-canvas",
+    "ope-canvas-mathman": "ope-canvas",
+    "ope-canvas-postgres": "ope-canvas",
+    "ope-canvas-redis": "ope-canvas",
+    "ope-smc-pot-provider": "ope-smc",
+}
 
 # Maps each user-selectable service to the full list of services it requires.
 # Core services are implicitly included for every deployment.
@@ -38,7 +46,8 @@ SERVICE_DEPS = {
     ],
     "ope-canvas-rce": ["ope-dns"],
     "ope-canvas-mathman": ["ope-gateway", "ope-dns", "ope-canvas-redis"],
-    "ope-smc": ["ope-canvas"],
+    "ope-smc": ["ope-canvas", "ope-smc-pot-provider"],
+    "ope-smc-pot-provider": [],
     "ope-kalite": ["ope-gateway", "ope-dns"],
     "ope-codecombat": ["ope-gateway", "ope-dns"],
     "ope-fog": ["ope-gateway", "ope-dns"],
@@ -77,7 +86,7 @@ SERVICE_CATALOG = [
             {
                 "name": "ope-smc",
                 "description": "Student Management Console (SMC)",
-                "extra_deps_label": "+ ope-canvas",
+                "extra_deps_label": "+ ope-canvas, smc-pot-provider",
             },
         ],
     },

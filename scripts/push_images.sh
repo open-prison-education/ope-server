@@ -7,8 +7,11 @@
 # and pushes the ones that exist locally. It skips images that have not been
 # built on this machine.
 #
-# Mirrored images (monitoring, Penpot, and their databases) are pushed by
-# ope-monitoring/update_monitoring_images.sh and ope-penpot/update_penpot_images.sh.
+# Mirrored images (monitoring, Penpot, and their databases, plus the SMC
+# YouTube PO token provider) are pushed by
+# ope-monitoring/update_monitoring_images.sh, ope-penpot/update_penpot_images.sh,
+# and ope-smc/update_pot_provider_image.sh. After bumping the provider version,
+# push that mirror before ./up.sh can pull it.
 #
 # Usage:
 #   echo "$GHCR_TOKEN" | docker login ghcr.io -u USERNAME --password-stdin

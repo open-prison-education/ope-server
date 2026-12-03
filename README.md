@@ -39,7 +39,7 @@ OPE Server is a collection of Docker containers that work together to provide a 
 | Service | Description |
 |---------|-------------|
 | **ope-canvas** | Canvas LMS plus PostgreSQL, Redis, RCE, MathMan, jobs, and a one-shot schema init |
-| **ope-smc** | Student Management Console - User management and content sync |
+| **ope-smc** | Student Management Console - User management and content sync, plus the `ope-smc-pot-provider` sidecar (YouTube PO tokens for yt-dlp) |
 | **ope-gateway** | Nginx reverse proxy with SSL termination |
 | **ope-dns** | DNS server for local domain resolution |
 | **ope-ntp** | NTP time synchronization server |
@@ -174,7 +174,7 @@ echo "$GHCR_TOKEN" | docker login ghcr.io -u USERNAME --password-stdin
 
 `./scripts/push_images.sh --dry-run` prints the same list without pushing. Images that have not been built locally are skipped.
 
-Monitoring and Penpot images are upstream mirrors. Push those with `./ope-monitoring/update_monitoring_images.sh` and `./ope-penpot/update_penpot_images.sh`.
+Monitoring and Penpot images are upstream mirrors. Push those with `./ope-monitoring/update_monitoring_images.sh`, `./ope-penpot/update_penpot_images.sh` and `./ope-smc/update_pot_provider_image.sh`. After bumping the PO token provider version, push the mirror before `./up.sh` can pull it.
 
 ## Configuration
 

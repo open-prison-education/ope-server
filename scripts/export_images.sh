@@ -7,6 +7,7 @@
 #   ope-penpot.tar.gz      — penpot-mcp, penpot-exporter, penpot-frontend,
 #                            penpot-backend, valkey, mailcatcher, postgres:15
 #   ope-monitoring.tar.gz  — prometheus, loki, alloy, grafana, alertmanager
+#   ope-smc.tar.gz         — ope-smc, bgutil-ytdlp-pot-provider
 #   All other images       — one .tar.gz each
 #
 # Usage:
@@ -23,6 +24,15 @@ while [[ $# -gt 0 ]]; do
         *) echo "Unknown option: $1"; exit 1 ;;
     esac
 done
+
+# The provider tag is defined once, in the SMC compose fragment.
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+POT_PROVIDER_IMAGE="$(grep -E '^[[:space:]]*image:' "${REPO_ROOT}/ope-smc/docker-compose-include.yml" \
+    | grep -o '[^[:space:]]*/bgutil-ytdlp-pot-provider:[^[:space:]]*' | head -n 1 || true)"
+if [ -z "$POT_PROVIDER_IMAGE" ]; then
+    echo "Could not find the bgutil-ytdlp-pot-provider image in ope-smc/docker-compose-include.yml" >&2
+    exit 1
+fi
 
 mkdir -p "$OUTPUT_DIR"
 
@@ -64,11 +74,15 @@ export_images "ope-monitoring.tar.gz" \
     "${REGISTRY}/grafana:13.2.0" \
     "${REGISTRY}/alertmanager:v0.34.0"
 
-# Group 4: Individual images
+# Group 4: SMC and its YouTube PO token provider
+export_images "ope-smc.tar.gz" \
+    "${REGISTRY}/ope-smc:release" \
+    "${POT_PROVIDER_IMAGE}"
+
+# Group 5: Individual images
 INDIVIDUAL_IMAGES=(
     "ope-dl:release"
     "ope-websites:release"
-    "ope-smc:release"
     "ope-gateway:release"
     "ope-dns:release"
     "ope-letsencrypt:release"
