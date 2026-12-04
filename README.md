@@ -156,7 +156,7 @@ ope-server/
 | `./scripts/flush_redis_keys.sh` | Clear Redis cache (Canvas DB 0 only) |
 | `./scripts/bundle_runtime.sh` | Build an offline ope-server tarball with bundled Python for air-gapped deployment |
 | `./scripts/retag_images.sh` | Retag local Docker images from the old `operepo/*` namespace to `ghcr.io/open-prison-education/*` |
-| `./scripts/push_images.sh` | Push locally built images to `ghcr.io/open-prison-education` |
+| `./scripts/push_images.sh [image ...]` | Push locally built images to `ghcr.io/open-prison-education` |
 
 ## Pushing built images
 
@@ -172,7 +172,7 @@ echo "$GHCR_TOKEN" | docker login ghcr.io -u USERNAME --password-stdin
 
 `./up.sh b` builds the same enabled services, then starts the stack and removes orphaned containers. Enable a service in `config.yml` before either command will build it.
 
-`./scripts/push_images.sh --dry-run` prints the same list without pushing. Images that have not been built locally are skipped.
+`./scripts/push_images.sh --dry-run` prints the same list without pushing. Pass image names to push only those (`./scripts/push_images.sh ope-smc`). Images that have not been built locally are skipped.
 
 Monitoring and Penpot images are upstream mirrors. Push those with `./ope-monitoring/update_monitoring_images.sh`, `./ope-penpot/update_penpot_images.sh` and `./ope-smc/update_pot_provider_image.sh`. After bumping the PO token provider version, push the mirror before `./up.sh` can pull it.
 

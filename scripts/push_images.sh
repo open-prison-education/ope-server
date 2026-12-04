@@ -16,7 +16,7 @@
 # Usage:
 #   echo "$GHCR_TOKEN" | docker login ghcr.io -u USERNAME --password-stdin
 #   ./scripts/rebuild.sh && docker compose build
-#   ./scripts/push_images.sh [--dry-run]
+#   ./scripts/push_images.sh [--dry-run] [image ...]
 #
 # `docker compose build` and `./up.sh b` only build services enabled in
 # config.yml. `./up.sh b` also starts the stack and removes orphaned containers.
@@ -25,6 +25,9 @@
 #
 # Options:
 #   --dry-run   Show what would be pushed without contacting the registry
+#
+# Image names limit the push to those images. Each name may be the short
+# service name (ope-smc), name:tag (ope-smc:release), or the full reference.
 
 set -euo pipefail
 
@@ -32,15 +35,18 @@ REGISTRY="ghcr.io/open-prison-education"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 DRY_RUN=false
+FILTERS=()
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --dry-run) DRY_RUN=true; shift ;;
         -h|--help)
-            echo "Usage: $0 [--dry-run]"
+            echo "Usage: $0 [--dry-run] [image ...]"
             echo ""
             echo "Push locally built ${REGISTRY} images."
             echo "Images that are not present locally are skipped."
+            echo "Pass image names to push only those (ope-smc, ope-smc:release,"
+            echo "or the full ${REGISTRY}/ope-smc:release reference)."
             echo ""
             echo "Log in first (PAT with write:packages):"
             echo '  echo "$GHCR_TOKEN" | docker login ghcr.io -u USERNAME --password-stdin'
@@ -48,9 +54,16 @@ while [[ $# -gt 0 ]]; do
             echo "Options:"
             echo "  --dry-run   Print actions without pushing"
             exit 0 ;;
-        *)
+        --)
+            shift
+            FILTERS+=("$@")
+            break ;;
+        -*)
             echo "Unknown option: $1" >&2
             exit 1 ;;
+        *)
+            FILTERS+=("$1")
+            shift ;;
     esac
 done
 
@@ -118,8 +131,53 @@ if [[ ${#IMAGES[@]} -eq 0 ]]; then
     exit 1
 fi
 
+# A filter matches a short name, name:tag, or the full registry reference.
+image_matches() {
+    local image="$1"
+    local filter="$2"
+    local short="${image#"${REGISTRY}/"}"
+    local name="${short%%:*}"
+    [[ "$filter" == "$image" || "$filter" == "$short" || "$filter" == "$name" || "$filter" == "${REGISTRY}/${name}" ]]
+}
+
+if [[ ${#FILTERS[@]} -gt 0 ]]; then
+    SELECTED=()
+    UNMATCHED=()
+    for filter in "${FILTERS[@]}"; do
+        matched=false
+        for image in "${IMAGES[@]}"; do
+            if image_matches "$image" "$filter"; then
+                already=false
+                for existing in "${SELECTED[@]+"${SELECTED[@]}"}"; do
+                    if [[ "$existing" == "$image" ]]; then
+                        already=true
+                        break
+                    fi
+                done
+                if [[ "$already" == false ]]; then
+                    SELECTED+=("$image")
+                fi
+                matched=true
+            fi
+        done
+        if [[ "$matched" == false ]]; then
+            UNMATCHED+=("$filter")
+        fi
+    done
+    if [[ ${#UNMATCHED[@]} -gt 0 ]]; then
+        echo "ERROR: no built image matches: ${UNMATCHED[*]}" >&2
+        echo "Known images:" >&2
+        printf '  %s\n' "${IMAGES[@]#"${REGISTRY}/"}" >&2
+        exit 1
+    fi
+    IMAGES=("${SELECTED[@]}")
+fi
+
 echo "=== OPE Server: Push built images ==="
 echo "  Registry: ${REGISTRY}"
+if [[ ${#FILTERS[@]} -gt 0 ]]; then
+    echo "  Only:     ${FILTERS[*]}"
+fi
 echo "  Dry run:  ${DRY_RUN}"
 echo ""
 
